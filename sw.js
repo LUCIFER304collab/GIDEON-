@@ -2,7 +2,7 @@
 // Gideon when you tap one. It stores nothing and reads nothing else.
 // It also keeps a copy of Gideon's own page files so she still opens on a weak signal. It only ever
 // caches her own files; nothing from Supabase, Google or any other site, and none of your data.
-const CACHE = 'gideon-shell-v13';
+const CACHE = 'gideon-shell-v14';
 const SHELL = ['./', 'index.html', 'shell.css', 'shell.js', 'config.js', 'supabase.js', 'gideon-icon-192.png', 'apple-touch-icon.png']; // only the login page; the rest of her comes from her brain after login
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => null)); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -14,6 +14,16 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || u.origin !== self.location.origin) return; // other sites: straight to the network
   if (r.mode === 'navigate') { // the page itself: always the newest, the saved copy only when offline
     e.respondWith(fetch(r).catch(() => caches.match('index.html')));
+    return;
+  }
+  // the big library and the icons rarely change: the saved copy at once, refreshed in the background
+  if (/supabase\.js$|\.png$/.test(u.pathname)) {
+    e.respondWith(caches.open(CACHE).then(async c => {
+      const hit = await c.match(r, { ignoreSearch: true });
+      const fresh = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => null);
+      if (hit) { e.waitUntil(fresh); return hit; }
+      return (await fresh) || Response.error();
+    }));
     return;
   }
   // her files: always the newest from the site, so a change shows on the next load; the saved copy only when offline
