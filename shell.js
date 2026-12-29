@@ -1,6 +1,8 @@
 // Gideon's front door. This public page holds only the login. After you log in, her brain checks that it's
 // you and sends the rest of her (her code, styles and picture) to this screen alone; none of it is public.
 (() => {
+  // never run inside another site's frame (stops a fake page from tricking you into typing your password into hers)
+  if (window.top !== window.self) { document.documentElement.innerHTML = ''; try { window.top.location = window.self.location.href; } catch (e) { /* blocked: stay blank */ } return; }
   const cfg = window.GIDEON_CONFIG || {};
   const $ = s => document.querySelector(s);
   const msg = t => { $('#gmsg').textContent = t; };
@@ -36,6 +38,7 @@
     e.preventDefault();
     msg('Logging in…');
     const { error } = await sb.auth.signInWithPassword({ email: $('#gemail').value.trim(), password: $('#gpass').value });
+    $('#gpass').value = ''; // the password never stays on the page
     if (error) { msg(error.message); return; }
     $('#gform').hidden = true; load();
   });
