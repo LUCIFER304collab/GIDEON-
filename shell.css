@@ -1,0 +1,8 @@
+html,body{margin:0;height:100%;background:#03050a;color:#dfe9ff;font-family:Barlow,system-ui,sans-serif}
+#gate{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;box-sizing:border-box}
+#gate h1{font-family:Michroma,sans-serif;letter-spacing:.4em;font-weight:400;color:#cfe3ff;text-shadow:0 0 18px #3a9dff;margin:0}
+#gform{display:flex;flex-direction:column;gap:.7rem;width:min(320px,90vw)}
+#gform[hidden]{display:none}
+#gform input{font:inherit;font-size:1.05rem;padding:.8rem;border:1px solid #2b4f86;border-radius:6px;background:#07101f;color:#eaf2ff}
+#gform button{font:inherit;font-size:1.05rem;padding:.8rem;border:1px solid #ffc85a;border-radius:6px;background:#2a1d05;color:#ffdc8a}
+#gmsg{color:#9fb6d9;text-align:center;margin:0}
